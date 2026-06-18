@@ -1,1 +1,105 @@
-/* You can add global styles to this file, and also import other style files */
+// ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
+@primary-dark: #0d0620;
+@primary-dark-mid: #1a0a2e;
+@primary-mid: #2d1b4e;
+@primary-light-mid: #3d2466;
+@primary-light: #4a2c6a;
+@primary-lighter: #6c3483;
+@accent: #8e44ad;
+@accent-light: #9b59b6;
+@text-primary: #f0e6f6;
+@text-secondary: #d4b8e8;
+@text-muted: #b89fd1;
+
+// ===== МИКСИНЫ =====
+.glass-effect() {
+  background: rgba(74, 44, 106, 0.25);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(147, 112, 219, 0.2);
+}
+
+.gradient-diagonal() {
+  background: linear-gradient(135deg, 
+    @primary-dark 0%, 
+    @primary-mid 25%, 
+    @primary-light 50%, 
+    @primary-mid 75%, 
+    @primary-dark 100%
+  );
+  background-attachment: fixed;
+}
+
+.button-gradient() {
+  background: linear-gradient(135deg, @accent, @primary-lighter);
+  transition: all 0.3s ease;
+  
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(142, 68, 173, 0.4);
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.text-gradient() {
+  background: linear-gradient(135deg, @text-primary, @accent-light);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+// ===== ГЛОБАЛЬНЫЕ СТИЛИ =====
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  .gradient-diagonal();
+  color: @text-primary;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  
+  &-track {
+    background: @primary-dark-mid;
+  }
+  
+  &-thumb {
+    background: linear-gradient(180deg, @accent, @primary-lighter);
+    border-radius: 4px;
+    
+    &:hover {
+      background: linear-gradient(180deg, @accent-light, @accent);
+    }
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}

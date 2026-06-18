@@ -1,0 +1,194 @@
+<div class="main-container">
+  <!-- ===== ПЛАВАЮЩИЕ СЕРДЕЧКИ ===== -->
+  <div class="hearts-container">
+    <span 
+      *ngFor="let heart of floatingHearts" 
+      class="floating-heart"
+      [style.animation-delay]="heart.delay + 's'"
+      [style.left.%]="heart.left"
+      [style.animation-duration]="heart.duration + 's'"
+      [style.font-size.px]="heart.fontSize"
+    >
+      {{ heart.emoji }}
+    </span>
+  </div>
+
+  <!-- ===== ХЕДЕР ===== -->
+  <header [class.scrolled]="isScrolled">
+    <div class="header-content">
+      <div class="logo">
+        <span>💜</span>
+        <h1>Наша история</h1>
+      </div>
+      
+      <div class="header-info">
+        <div class="days-counter">
+          <span class="days-number">{{ daysTogether }}</span>
+          <span class="days-label">дней вместе</span>
+          <div class="time-details">
+            <span>{{ hoursTogether }}ч</span>
+            <span>{{ minutesTogether }}м</span>
+            <span>{{ secondsTogether }}с</span>
+          </div>
+        </div>
+        <button (click)="logout()" class="logout-btn">Ещё раз ввести дату начала истории</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== СЧЁТЧИК "Я ТЕБЯ ЛЮБЛЮ" ===== -->
+  <div class="love-counter-container">
+    <div class="love-counter">
+      <button 
+        (click)="addLove()" 
+        class="love-btn"
+        [class.animate]="loveAnimation"
+      >
+        ❤️
+      </button>
+      <span class="love-count">{{ loveCount }}</span>
+      <span class="love-label">раз я сказал "Я тебя люблю"</span>
+    </div>
+  </div>
+
+  <!-- ===== СЕКРЕТНЫЕ КНОПКИ С КОМПЛИМЕНТАМИ (ТЕПЕРЬ ПОСЛЕ ХЕДЕРА) ===== -->
+  <div class="secret-buttons-container">
+    <div
+      *ngFor="let button of secretButtons"
+      class="secret-btn"
+      [class.visible]="button.isVisible"
+      [class.clicked]="button.isClicked"
+      [style.top]="button.top"
+      [style.left]="button.left"
+      [attr.data-button-id]="button.id"
+      (click)="showCompliment(button)"
+    >
+      <span class="btn-emoji">{{ button.emoji }}</span>
+      <span class="btn-label">💕</span>
+    </div>
+  </div>
+
+  <!-- ===== ПОПАП С КОМПЛИМЕНТОМ ===== -->
+  <div class="compliment-popup" [class.visible]="showComplimentPopup" (click)="hideCompliment()">
+    <div class="compliment-content">
+      <span class="popup-heart">💜</span>
+      <p class="compliment-text">{{ activeCompliment }}</p>
+      <span class="popup-close">✕</span>
+    </div>
+  </div>
+
+  <!-- БЛОК С ТЕКСТАМИ -->
+  <section class="love-texts-section" *ngIf="showLoveTexts">
+    <div class="meeting-heart" [class.visible]="loveTextsVisible">
+      <span class="heart-big">💜</span>
+      <span class="heart-small">❤️</span>
+      <span class="heart-label">Наша история начинается здесь...</span>
+    </div>
+
+    <div class="love-texts-container">
+      <div class="love-text left-text" [class.visible]="loveTextsVisible">
+        <div class="text-bubble left-bubble">
+          <div class="text-header">
+            <span class="author-icon">❤️</span>
+            <span class="author-name">Котёнок</span>
+          </div>
+          <div class="text-content-wrapper" [class.expanded]="isLeftTextExpanded">
+            <p class="text-content">{{ leftText }}</p>
+          </div>
+          <button (click)="toggleLeftText()" class="expand-btn">
+            {{ isLeftTextExpanded ? 'Свернуть ↑' : 'Читать полностью ↓' }}
+          </button>
+        </div>
+      </div>
+      
+      <div class="love-text right-text" [class.visible]="loveTextsVisible">
+        <div class="text-bubble right-bubble">
+          <div class="text-header">
+            <span class="author-icon">💜</span>
+            <span class="author-name">Звёздочка</span>
+          </div>
+          <div class="text-content-wrapper" [class.expanded]="isRightTextExpanded">
+            <p class="text-content">{{ rightText }}</p>
+          </div>
+          <button (click)="toggleRightText()" class="expand-btn">
+            {{ isRightTextExpanded ? 'Свернуть ↑' : 'Читать полностью ↓' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="welcome-section">
+    <div class="welcome-content">
+      <h2>Любимая, ты — моя вселенная 💫</h2>
+      <p>Каждый день с тобой — это новая страница нашей прекрасной истории</p>
+      <div class="scroll-indicator">
+        <span>Листай вниз 👇</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВОСПОМИНАНИЯ -->
+  <div class="memories-container">
+    <div 
+      *ngFor="let memory of memories; let i = index" 
+      class="memory-card"
+      [class.left]="memory.side === 'left'"
+      [class.right]="memory.side === 'right'"
+      [class.center]="memory.side === 'center'"
+    >
+      <div class="card-wrapper">
+        <div class="card-content">
+          <div *ngIf="memory.type === 'photo'" class="photo-card">
+            <div class="media-wrapper">
+              <img [src]="memory.content" [alt]="memory.title || 'Наше фото'">
+              <div class="media-overlay">
+                <span class="media-icon"></span>
+              </div>
+            </div>
+            <div class="caption" *ngIf="memory.title">
+              <h3>{{ memory.title }}</h3>
+            </div>
+          </div>
+
+          <div *ngIf="memory.type === 'video'" class="video-card">
+            <div class="media-wrapper">
+              <video controls preload="metadata">
+                <source [src]="memory.content" type="video/mp4">
+                Ваш браузер не поддерживает видео
+              </video>
+              <div class="media-overlay">
+                <span class="media-icon">🎬</span>
+              </div>
+            </div>
+            <div class="caption" *ngIf="memory.title">
+              <h3>{{ memory.title }}</h3>
+            </div>
+          </div>
+
+          <div *ngIf="memory.type === 'text' && memory.side === 'center'" class="center-text-card">
+            <div class="center-text-content">
+              <span class="decor-line">✦</span>
+              <h2>{{ memory.content }}</h2>
+              <span class="decor-line">✦</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="final-message">
+      <h2>Спасибо, что ты есть в моей жизни 🌟</h2>
+      <p>Ты — лучшее, что со мной случилось 💜</p>
+      <p>С наступающим годом отношений, Солнышко❤️</p>
+    </div>
+  </div>
+
+  <button 
+    class="scroll-top" 
+    (click)="scrollToTop()"
+    [class.visible]="isScrolled"
+  >
+    ↑
+  </button>
+</div>
